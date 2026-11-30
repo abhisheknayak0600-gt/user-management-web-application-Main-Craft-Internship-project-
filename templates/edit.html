@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>UserFlow | Edit User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <h2 class="logo">User<span>Flow</span></h2>
+
+        <p class="menu-title">MENU</p>
+
+        <a href="/" class="nav-link">▦ Dashboard</a>
+        <a href="/users" class="nav-link active">♙ All Users</a>
+
+    </aside>
+
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <p class="subtitle">USER MANAGEMENT</p>
+                <h1>Edit User</h1>
+                <p class="description">Update user information.</p>
+            </div>
+        </header>
+
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+
+        <section class="content-card edit-card">
+
+            <h2>Edit User Details</h2>
+
+            <form action="/edit-user/{{ user.id }}" method="POST">
+
+                <label>Full Name</label>
+
+                <input
+                    type="text"
+                    name="name"
+                    value="{{ user.name }}"
+                    required
+                >
+
+                <label>Email Address</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    value="{{ user.email }}"
+                    required
+                >
+
+                <label>User Role</label>
+
+                <select name="role" required>
+
+                    <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>
+                        Admin
+                    </option>
+
+                    <option value="editor" {% if user.role == 'editor' %}selected{% endif %}>
+                        Editor
+                    </option>
+
+                    <option value="viewer" {% if user.role == 'viewer' %}selected{% endif %}>
+                        Viewer
+                    </option>
+
+                </select>
+
+                <div class="modal-actions">
+                    <a href="/users" class="secondary-btn">Cancel</a>
+                    <button type="submit" class="primary-btn">Save Changes</button>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

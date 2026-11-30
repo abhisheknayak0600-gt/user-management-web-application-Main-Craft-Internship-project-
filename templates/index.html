@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>UserFlow Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            width: 100%;
+            max-width: 470px;
+            padding: 28px;
+            border-radius: 12px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .modal-header h2 {
+            font-size: 21px;
+            color: #25343b;
+        }
+
+        .close-modal {
+            border: none;
+            background: #eef4f5;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            font-size: 21px;
+            cursor: pointer;
+        }
+
+        .modal-box .form-group {
+            margin-bottom: 17px;
+        }
+
+        .modal-box label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .modal-box input,
+        .modal-box select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce2ea;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .save-user {
+            background: #20aeb9;
+            color: white;
+        }
+
+        .cancel-user {
+            background: #e9edf3;
+            color: #334155;
+        }
+
+        .modal-box select option:disabled {
+            color: #999;
+        }
+
+        .topbar-add {
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand"></div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('index') }}" class="nav-link active">
+                ▦ Dashboard
+            </a>
+
+            <a href="{{ url_for('users_page') }}" class="nav-link">
+                ♙ All Users
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <div class="breadcrumb">Workspace / Dashboard</div>
+                <p class="topbar-caption">User Management Portal</p>
+            </div>
+
+            <button type="button"
+                    class="topbar-add"
+                    onclick="openModal()">
+                + Add New User
+            </button>
+
+        </header>
+
+
+        <div class="dashboard-content">
+
+            <section class="page-heading">
+
+                <div>
+                    <span class="eyebrow">OVERVIEW</span>
+                    <h1>Dashboard</h1>
+                    <p>Manage your users from one place.</p>
+                </div>
+
+            </section>
+
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div class="alert {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+
+            <!-- STATISTICS -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <span class="stat-label">Total Users</span>
+                    <h2>{{ stats.total or 0 }}</h2>
+                    <p>Registered users</p>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label">Administrators</span>
+                    <h2>{{ stats.admins or 0 }}</h2>
+                    <p>Admin accounts</p>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label">Editors</span>
+                    <h2>{{ stats.editors or 0 }}</h2>
+                    <p>Editor accounts</p>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label">Viewers</span>
+                    <h2>{{ stats.viewers or 0 }}</h2>
+                    <p>Viewer accounts</p>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- ADD USER POPUP -->
+<div class="modal-overlay" id="addModal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h2>Add New User</h2>
+
+            <button type="button"
+                    class="close-modal"
+                    onclick="closeModal()">
+                ×
+            </button>
+
+        </div>
+
+
+        <form action="{{ url_for('add_user') }}" method="POST">
+
+            <input type="hidden"
+                   name="next_page"
+                   value="dashboard">
+
+
+            <div class="form-group">
+
+                <label for="name">Full Name</label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter full name"
+                    maxlength="100"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter email address"
+                    maxlength="150"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="role">Assign Role</label>
+
+                <select id="role" name="role" required>
+
+                    <option value="">Select Role</option>
+
+                    <option value="admin"
+                        {% if admin_exists %}disabled{% endif %}>
+                        Admin{% if admin_exists %} (Already Assigned){% endif %}
+                    </option>
+
+                    <option value="editor">Editor</option>
+
+                    <option value="viewer">Viewer</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="modal-actions">
+
+                <button type="submit" class="save-user">
+                    Save User
+                </button>
+
+                <button type="button"
+                        class="cancel-user"
+                        onclick="closeModal()">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const modal = document.getElementById("addModal");
+
+    function openModal() {
+        modal.classList.add("show");
+    }
+
+    function closeModal() {
+        modal.classList.remove("show");
+    }
+
+    modal.addEventListener("click", function(event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeModal();
+        }
+    });
+
+</script>
+
+</body>
+</html>

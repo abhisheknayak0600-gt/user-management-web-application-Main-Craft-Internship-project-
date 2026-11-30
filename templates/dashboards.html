@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>UserFlow | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <h2 class="logo">User<span>Flow</span></h2>
+
+        <p class="menu-title">MENU</p>
+
+        <a href="/" class="nav-link active">▦ Dashboard</a>
+        <a href="/users" class="nav-link">♙ All Users</a>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">UF</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Management Panel</small>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <p class="subtitle">OVERVIEW</p>
+                <h1>Dashboard</h1>
+                <p class="description">Welcome to your user management system.</p>
+            </div>
+
+            <button class="primary-btn" onclick="openModal()">
+                + Add New User
+            </button>
+        </header>
+
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-icon orange">♙</div>
+                <p>Total Users</p>
+                <h2>{{ total }}</h2>
+                <small>Registered users</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">★</div>
+                <p>Administrators</p>
+                <h2>{{ admins }}</h2>
+                <small>Admin accounts</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">✎</div>
+                <p>Editors</p>
+                <h2>{{ editors }}</h2>
+                <small>Editor accounts</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">◉</div>
+                <p>Viewers</p>
+                <h2>{{ viewers }}</h2>
+                <small>Viewer accounts</small>
+            </div>
+
+        </section>
+
+
+        <section class="content-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Users</h2>
+                    <p>Recently registered users</p>
+                </div>
+
+                <a href="/users" class="secondary-btn">View All →</a>
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>USER</th>
+                            <th>EMAIL ADDRESS</th>
+                            <th>ROLE</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in users %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ user.name }}</strong>
+                            </td>
+
+                            <td>{{ user.email }}</td>
+
+                            <td>
+                                <span class="role {{ user.role }}">
+                                    {{ user.role|title }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status">Active</span>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="empty">
+                                No users found. Add your first user!
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>© 2026 UserFlow. All rights reserved.</footer>
+
+    </main>
+
+</div>
+
+
+<!-- Add User Popup -->
+
+<div class="modal-overlay" id="userModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+            <div>
+                <h2>Add New User</h2>
+                <p>Enter the details of the new user.</p>
+            </div>
+
+            <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+
+
+        <form action="/add-user" method="POST">
+
+            <label>Full Name</label>
+            <input type="text" name="name" placeholder="Enter full name" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter email address" required>
+
+            <label>Select Role</label>
+
+            <select name="role" required>
+                <option value="viewer">Viewer</option>
+                <option value="editor">Editor</option>
+                <option value="admin">Admin</option>
+            </select>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-btn" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="primary-btn">Create User</button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function openModal() {
+    document.getElementById("userModal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("userModal").style.display = "none";
+}
+
+window.onclick = function(event) {
+    let modal = document.getElementById("userModal");
+
+    if (event.target === modal) {
+        closeModal();
+    }
+};
+
+</script>
+
+</body>
+</html>

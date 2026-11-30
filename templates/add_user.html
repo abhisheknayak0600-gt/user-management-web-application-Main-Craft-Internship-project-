@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add New User</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header class="header">
+
+            <div>
+                <h1>Add New User</h1>
+                <p>Register a new user in the system</p>
+            </div>
+
+            <a href="{{ url_for('index') }}" class="back-btn">
+                ← Back to Dashboard
+            </a>
+
+        </header>
+
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+
+        <div class="form-card">
+
+            <h2>User Information</h2>
+
+            <p class="form-description">
+                Enter the details below to create a new user.
+            </p>
+
+
+            <form action="{{ url_for('add_user') }}" method="POST">
+
+
+                <div class="form-group">
+
+                    <label for="name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter full name"
+                        value="{{ form.get('name', '') }}"
+                        maxlength="100"
+                        required>
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter email address"
+                        value="{{ form.get('email', '') }}"
+                        maxlength="150"
+                        required>
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label for="role">Assign Role</label>
+
+
+                    <select id="role" name="role" required>
+
+                        <option value="">
+                            Select User Role
+                        </option>
+
+
+                        <option value="admin"
+                            {% if admin_exists %}disabled{% endif %}
+                            {% if form.get('role') == 'admin' and not admin_exists %}selected{% endif %}>
+                            Admin{% if admin_exists %} (Already Assigned){% endif %}
+                        </option>
+
+
+                        <option value="editor"
+                            {% if form.get('role') == 'editor' %}selected{% endif %}>
+                            Editor
+                        </option>
+
+
+                        <option value="viewer"
+                            {% if form.get('role') == 'viewer' %}selected{% endif %}>
+                            Viewer
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div class="form-actions">
+
+                    <button type="submit" class="submit-btn">
+                        + Save User
+                    </button>
+
+                    <a href="{{ url_for('index') }}" class="cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+
+            </form>
+
+        </div>
+
+
+
+        <footer>
+            <p>User Management System | Python Flask & SQLite</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>
